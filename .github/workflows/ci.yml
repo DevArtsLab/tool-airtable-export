@@ -41,6 +41,8 @@ jobs:
           corepack enable
           allow_scripts=false
           if [ -f .github/ci-allow-install-scripts ]; then allow_scripts=true; fi
+          allow_unlocked=false
+          if [ -f .github/ci-allow-unlocked-package-json ]; then allow_unlocked=true; fi
 
           lockfile_runner() {
             local d="$1"
@@ -138,6 +140,8 @@ jobs:
               cd "$dir"
               allow_dir=$allow_scripts
               if [ "$allow_dir" = false ] && [ -f .github/ci-allow-install-scripts ]; then allow_dir=true; fi
+              unlocked_dir=$allow_unlocked
+              if [ "$unlocked_dir" = false ] && [ -f .github/ci-allow-unlocked-package-json ]; then unlocked_dir=true; fi
               if [ "$allow_dir" = true ]; then
                 echo "::notice::$dir: dependency lifecycle scripts enabled by .github/ci-allow-install-scripts"
                 if [ -f pnpm-lock.yaml ]; then
@@ -147,8 +151,12 @@ jobs:
                 elif [ -f yarn.lock ]; then
                   yarn install --frozen-lockfile # NOSONAR: lifecycle scripts opted in via .github/ci-allow-install-scripts
                 else
-                  echo "::error::$dir: package.json without a lockfile; commit pnpm-lock.yaml, package-lock.json, or yarn.lock"
-                  exit 1
+                  if [ "$unlocked_dir" = true ]; then
+                    echo "::notice::$dir: package.json without a lockfile; allowed by .github/ci-allow-unlocked-package-json"
+                  else
+                    echo "::error::$dir: package.json without a lockfile; commit pnpm-lock.yaml, package-lock.json, or yarn.lock or add an empty .github/ci-allow-unlocked-package-json to opt out"
+                    exit 1
+                  fi
                 fi
               else
                 echo "::notice::$dir: dependency lifecycle scripts skipped; add an empty .github/ci-allow-install-scripts to run them"
@@ -159,8 +167,12 @@ jobs:
                 elif [ -f yarn.lock ]; then
                   yarn install --frozen-lockfile --ignore-scripts
                 else
-                  echo "::error::$dir: package.json without a lockfile; commit pnpm-lock.yaml, package-lock.json, or yarn.lock"
-                  exit 1
+                  if [ "$unlocked_dir" = true ]; then
+                    echo "::notice::$dir: package.json without a lockfile; allowed by .github/ci-allow-unlocked-package-json"
+                  else
+                    echo "::error::$dir: package.json without a lockfile; commit pnpm-lock.yaml, package-lock.json, or yarn.lock or add an empty .github/ci-allow-unlocked-package-json to opt out"
+                    exit 1
+                  fi
                 fi
               fi
               if [ -f pnpm-lock.yaml ]; then runner=pnpm

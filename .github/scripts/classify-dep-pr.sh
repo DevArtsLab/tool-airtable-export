@@ -15,7 +15,7 @@ else
     author_type=unknown
   fi
   dep_manifest_re='(^|/)(package\.json|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|yarn\.lock|bun\.lockb?|pyproject\.toml|uv\.lock|requirements[^/]*\.txt|requirements/[^/]*\.txt|setup\.(py|cfg)|Pipfile|Pipfile\.lock|poetry\.lock|go\.(mod|sum)|Cargo\.(toml|lock)|Gemfile|Gemfile\.lock|composer\.(json|lock)|pom\.xml|[^/]*\.gradle(\.kts)?|Podfile|Podfile\.lock|\.terraform\.lock\.hcl|\.github/dependabot\.ya?ml)$'
-  bot_manifest_re='(^|/)\.github/workflows/[^/]*\.ya?ml$'
+  bot_manifest_re='\.github/workflows/[^/]*\.ya?ml$'
   if [ "$author_type" != "User" ] && [ -n "$FILES" ] \
       && [[ "$HEAD_BRANCH" != fleet-sync/* ]] \
       && printf '%s\n' "$FILES" | grep -qE "$dep_manifest_re"; then

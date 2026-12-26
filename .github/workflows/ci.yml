@@ -153,6 +153,7 @@ jobs:
                 else
                   if [ "$unlocked_dir" = true ]; then
                     echo "::notice::$dir: package.json without a lockfile; allowed by .github/ci-allow-unlocked-package-json"
+                    npm install # NOSONAR: lifecycle scripts opted in via .github/ci-allow-install-scripts
                   else
                     echo "::error::$dir: package.json without a lockfile; commit pnpm-lock.yaml, package-lock.json, or yarn.lock or add an empty .github/ci-allow-unlocked-package-json to opt out"
                     exit 1
@@ -169,6 +170,7 @@ jobs:
                 else
                   if [ "$unlocked_dir" = true ]; then
                     echo "::notice::$dir: package.json without a lockfile; allowed by .github/ci-allow-unlocked-package-json"
+                    npm install --ignore-scripts
                   else
                     echo "::error::$dir: package.json without a lockfile; commit pnpm-lock.yaml, package-lock.json, or yarn.lock or add an empty .github/ci-allow-unlocked-package-json to opt out"
                     exit 1

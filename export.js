@@ -2,6 +2,14 @@ const { chromium } = require("playwright");
 const fs = require("fs");
 const path = require("path");
 
+function trimDashes(value) {
+  let start = 0;
+  let end = value.length;
+  while (start < end && value[start] === "-") start += 1;
+  while (end > start && value[end - 1] === "-") end -= 1;
+  return value.slice(start, end);
+}
+
 const args = process.argv.slice(2);
 const MERGE_MODE = args.includes("--merge");
 const OUTPUT_FLAG_IDX = args.indexOf("--output");
@@ -174,11 +182,9 @@ async function exportOneTable(browser, shareUrl, attempt = 1) {
     // Format: "Airtable - <BaseName> - <TableName>" -> "<org-abbr>-<base-name>-<table-name>"
     // Org abbreviation comes from orgs.json (mapped by applicationId)
     const pageTitle = await page.title();
-    const titleSlug = pageTitle
-      .replace(/^Airtable - /, "")
-      .replace(/[^a-zA-Z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .toLowerCase();
+    const titleSlug = trimDashes(
+      pageTitle.replace(/^Airtable - /, "").replace(/[^a-zA-Z0-9]+/g, "-")
+    ).toLowerCase();
     const orgAbbr = orgInfo.org_abbreviation ? orgInfo.org_abbreviation.toLowerCase() : "org";
     const baseName = orgInfo.output_name || `${orgAbbr}-${titleSlug}`;
 
